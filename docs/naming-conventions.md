@@ -5,6 +5,13 @@
 - DTOs mirror the domain objects: one file per entity (`dto/invoice/supplier.py`
   for `entities/supplier.py`) holding `<Entity>In` / `<Entity>Out`. A DTO that
   belongs to a use case only is named `<UseCase>In` / `<UseCase>Out`.
+- Formatting mirrors the DTOs: one file per entity
+  (`format/invoice/supplier.py` for `dto/invoice/supplier.py`) holding a
+  function `format_<entity>(entity) -> <Entity>Out`. The function of the
+  whole document (`format_invoice`) only puts the functions of its parts
+  together. Money, numbers and dates are formatted only through
+  `format/shared/values.py` (`format_money`, `format_number`,
+  `format_date`), never by hand.
 - ORM models are named `<Entity>Model` (e.g. `InternalRequestLogModel`).
 - Repository implementations are named `Alchemy<Entity>Repository` and
   inherit from `BaseAlchemyRepository`.

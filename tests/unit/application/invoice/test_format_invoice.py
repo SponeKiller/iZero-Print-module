@@ -7,7 +7,7 @@ from app.application.dto.invoice.invoice_item import InvoiceItemOut
 from app.application.dto.invoice.payments import PaymentsOut
 from app.application.dto.invoice.supplier import SupplierOut
 from app.application.dto.shared.address import AddressOut
-from app.application.use_cases.invoices.format_invoice import FormatInvoice
+from app.application.format.invoice.invoice import format_invoice
 from app.domain.invoices.entities.customer import Customer
 from app.domain.invoices.entities.invoice import Invoice
 from app.domain.invoices.entities.invoice_item import InvoiceItem
@@ -111,7 +111,7 @@ def invoice(**overrides: Any) -> Invoice:
 
 
 def test_formats_every_value_of_the_invoice():
-    formatted = FormatInvoice().execute(invoice())
+    formatted = format_invoice(invoice())
 
     assert formatted.number == "2026-0042"
     assert formatted.issue_date == f"2.{NBSP}11.{NBSP}2026"

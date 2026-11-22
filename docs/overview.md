@@ -15,7 +15,7 @@ nothing about the steps after it:
 flowchart LR
     J[JSON] -->|API schema| DTO[Input DTO]
     DTO -->|domain create| D[Domain objects]
-    D -->|Format use case| O[Formatted DTO<br/>texts to print]
+    D -->|format function| O[Formatted DTO<br/>texts to print]
     O -->|TemplateEngine| H[HTML + CSS]
     H -->|DocumentRenderer| P[PDF]
 ```
@@ -23,7 +23,7 @@ flowchart LR
 | Step | Who | What it guarantees |
 |------|-----|--------------------|
 | Validate | API schema, then the domain entities and value objects | The data has the right shape and types (schema), and every value fits its place in the document (domain: lengths, required, no whitespace in the IBAN). The first invalid value stops printing (422). |
-| Format | `Format<Document>` use case (`FormatInvoice`) | Every value is turned into the exact text that is printed: Czech numbers `1 234 567,50`, dates `2. 11. 2026`, IBAN in groups of four. Nothing is formatted later. |
+| Format | `format_<document>` (`format_invoice`) in `app/application/format/` - one function per entity | Every value is turned into the exact text that is printed: Czech numbers `1 234 567,50`, dates `2. 11. 2026`, IBAN in groups of four. Nothing is formatted later. |
 | Fill | `TemplateEngine` port, Jinja adapter | The formatted texts are placed into the templates. Templates hold no logic and no texts of their own. |
 | Render | `DocumentRenderer` port, Chromium adapter | The HTML is printed to PDF by headless Chromium (CSS paged media: paper, margins, page numbers). |
 
@@ -66,7 +66,7 @@ finds `<name>/<variant>.html.jinja` for each component and gives it
 | Layer | What lives there for printing |
 |-------|-------------------------------|
 | Domain (`app/domain`) | Entities and value objects of the document, every validation rule |
-| Application (`app/application`) | Use cases (`Print*`, `Format*`), DTOs, ports, components, variants, labels, designs |
+| Application (`app/application`) | Use cases (`Print*`), DTOs, formatting (`format/`), ports, components, variants, labels, designs |
 | Infrastructure (`app/infrastructure`) | API endpoint and schemas, error mapping, Jinja and Chromium adapters, the template files |
 
 Dependencies point inward only. The general rules are in

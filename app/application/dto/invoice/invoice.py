@@ -24,7 +24,7 @@ class InvoiceIn:
 @dataclass(frozen=True, kw_only=True)
 class InvoiceOut:
     """
-    Output DTO of FormatInvoice use-case: the invoice with every value
+    Output DTO of format_invoice: the invoice with every value
     as the text to print. Optional values that were not supplied are
     None.
     """

@@ -11,8 +11,7 @@ Validates data - dtype, length, required ...
   ...), built through `create`, which calls `_validate` and then the
   constructor. No `update` - a print request is never changed.
 - `_validate` checks only the values supplied by the caller, with the
-  functions of `app/domain/shared/validation.py`
-  (`validate_text(number=number, max_length=20)`). The keyword is the
+  functions of `app/domain/shared/validation.py`. The keyword is the
   reported field.
 - An entity never builds or checks other entities or value objects; it
   gets them already built.
@@ -20,43 +19,40 @@ Validates data - dtype, length, required ...
   `Iban`). A new value object is a frozen dataclass validated in
   `__post_init__`.
 
-## 2. Application - DTOs and formatting
+## 2. Application layer
 
-`app/application/dto/delivery_note/` - one file per entity, each with
-`<Entity>In` (as supplied) and `<Entity>Out` (every value as the printed
-text, `str` or `None`), plus `print_delivery_note.py` with
-`PrintDeliveryNoteOut(filename, content, document_format)`.
+### A. DTOs and format
 
-`app/application/use_cases/delivery_notes/format_delivery_note.py` -
-`FormatDeliveryNote.execute(note) -> DeliveryNoteOut`. All formatting is
-here (numbers, dates, ...), templates never format. Keep the formats of
-`FormatInvoice`.
+`app/application/dto/delivery_note/` -  `<Entity>In` (as supplied) 
+and `<Entity>Out` - every component has its own dto (it has to mach 
+domain entity)
 
-## 3. Application - components, variants, labels, design
+`app/application/format/delivery_note/` - here is stored how data
+will be represented on document.
+Folder/file structure reflect how domanin is structured
+
+Reusable parts are in `app/application/format/shared/`
+
+## B. components, variants, labels, design
 
 In `app/application/constants/templates/`, one file per entity in each
 folder:
 
 | Folder | Add |
 |--------|-----|
-| `variants/` | `DeliveryNoteVariant(StrEnum)` - the layouts (`CLASSIC = "classic"`), and a variant enum for every new child |
-| `labels/` | `DeliveryNoteLabel(StrEnum)` - every fixed text it prints (`TITLE = "Dodací list"`) |
+| `variants/` | `DeliveryNoteVariant(StrEnum)` - available variants for certain componenty (`LINES = "lines"`)|
+| `labels/` | `DeliveryNoteLabel(StrEnum)` - lables for input text (`TITLE = "Dodací list"`) |
 | `components/` | `DeliveryNoteComponent` - frozen dataclass with `name: ClassVar[str] = "delivery_note"`, `labels`, `variant` and one attribute per child component |
-| `design/` | `DeliveryNoteDesign(Enum)` - `CLASSIC = DocumentComponent(variant=DocumentVariant.STANDARD, content=DeliveryNoteComponent(...))` |
+| `design/` | `DeliveryNoteDesign(Enum)` - H  
 
-Children that already exist (`SupplierComponent`, `AddressComponent`,
-...) are reused - add only what the document does not share. The
-document type (`DocumentVariant.STANDARD`) brings the page, header and
-footer; add a new `DocumentVariant` only for a different page style.
-
-## 4. Application - the print use case
+## C. the print use case
 
 `app/application/use_cases/delivery_notes/print_delivery_note.py` -
 copy `PrintInvoice`:
 
 1. Build the domain objects from the DTO inside
    `try: ... except DomainValidationError as e: raise InvalidDocumentDataError(e.problem) from e`.
-2. `FormatDeliveryNote().execute(note)`.
+2. `formatted = format_delivery_note(note)`.
 3. `self.template_engine.fill(DeliveryNoteDesign.CLASSIC.value, formatted)`.
 4. `self.document_renderer.render(document, DocumentFormat.PDF)`.
 5. Return `PrintDeliveryNoteOut(filename=f"delivery-note-{note.number}.pdf", ...)`.
@@ -64,7 +60,9 @@ copy `PrintInvoice`:
 No try/except around steps 2-4 - their failures go to the global handler.
 The ports and adapters stay as they are.
 
-## 5. Templates
+## 3. Infrastructure
+
+### A. Templates
 
 In the templates directory (`app/infrastructure/templates`), one folder
 per component and one set of files per variant:
@@ -84,7 +82,7 @@ templates/delivery_note/
   (`{% if data.vat_id %}`).
 - Sizes come from `dimensions`, never written twice.
 
-## 6. API
+### B. API
 
 | File | Add |
 |------|-----|
@@ -97,7 +95,7 @@ templates/delivery_note/
 in `app/infrastructure/api/errors/`; a new application error needs its
 own `MessageId` (`30xxxxx`) and mapping.
 
-## 7. Tests
+## 4. Tests
 
 Every layer of the document gets its tests. Rules for all of them:
 
@@ -112,7 +110,7 @@ Every layer of the document gets its tests. Rules for all of them:
 - No test needs a database.
 - Run everything with `pytest`, one folder with `pytest tests/visual`.
 
-### E2E
+### A. E2E
 
 `tests/e2e/delivery_note/test_print_delivery_note.py` - the HTTP contract through
 FastAPI `TestClient`, the renderer replaced by `FakeDocumentRenderer` through
@@ -126,7 +124,7 @@ FastAPI `TestClient`, the renderer replaced by `FakeDocumentRenderer` through
 - 500 `SYSTEM_INTERNAL_FAIL`: failing template engine or renderer
 - one end-to-end test with the real renderer
 
-### Unit
+### B. Unit
 
 One folder per layer, the tests of one document in its own subfolder
 (`tests/unit/<layer>/delivery_note/`):
@@ -134,15 +132,15 @@ One folder per layer, the tests of one document in its own subfolder
 | Folder | Test file | What it checks |
 |--------|-----------|----------------|
 | `tests/unit/domain/delivery_note` | `test_delivery_note.py` | Every rule of every entity rejects an invalid value (`field`, `code`) and accepts the boundary values; the first rejected value stops the entity. New value objects go to `tests/unit/domain/test_value_objects.py`. |
-| `tests/unit/application/delivery_note` | `test_format_delivery_note.py` | Every value is formatted to its printed text (money, numbers, dates); optional values stay `None`; nothing is validated. |
+| `tests/unit/application/delivery_note` | `test_format_delivery_note.py` | `format_delivery_note` on the whole document: every value is formatted to its printed text (money, numbers, dates); optional values stay `None`; nothing is validated. |
 | `tests/unit/application/delivery_note` | `test_print_delivery_note.py` | The order of steps with `FakeTemplateEngine` and `FakeDocumentRenderer` from `tests/support/`: valid data is formatted, filled with the design and rendered as PDF; invalid data raises `InvalidDocumentDataError` and nothing is filled; port failures are not caught; the file name. |
-| `tests/unit/infrastructure/delivery_note` | `test_jinja_template_engine.py` | The real templates with formatted data (`<Entity>Out` built in the test, not through the format use case): every value and label is printed, optional values are left out. |
+| `tests/unit/infrastructure/delivery_note` | `test_jinja_template_engine.py` | The real templates with formatted data (`<Entity>Out` built in the test, not through `format_<entity>`): every value and label is printed, optional values are left out. |
 | `tests/unit/infrastructure` | `test_component_dimensions.py` (shared) | Add `DeliveryNoteDesign` - checks without rendering that every child fits its slot and the slots fit the page. |
 
 The Chromium renderer is shared by all documents and already tested in
 `test_chromium_document_renderer.py`.
 
-### Visual
+### C. Visual
 
 `tests/visual/delivery_note/` - one test file per printed PDF, for a few
 typical cases (`test_complete_delivery_note.py`,
@@ -155,8 +153,6 @@ The approved images are named after the test file: `images/<test file>.png`,
 or `images/<test file>_page_<n>.png` for every page of a longer document.
 A new test fails until its approved images, rendered on Linux, are there.
 
-## 8. Documentation
+## 5. Documentation
 
-- Technical documentation of the document in Notion (Document Hub, type
-  `Documentation`, linked to its analysis).
-- Add the endpoint to the README.
+- New document is documented only by 

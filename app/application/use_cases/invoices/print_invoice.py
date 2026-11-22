@@ -7,9 +7,9 @@ from app.application.constants.templates.design.invoice import (
 from app.application.dto.invoice.invoice import InvoiceIn
 from app.application.dto.invoice.print_invoice import PrintInvoiceOut
 from app.application.exceptions.printing import InvalidDocumentDataError
+from app.application.format.invoice.invoice import format_invoice
 from app.application.ports.document_renderer import DocumentRenderer
 from app.application.ports.template_engine import TemplateEngine
-from app.application.use_cases.invoices.format_invoice import FormatInvoice
 from app.domain.invoices.entities.customer import Customer
 from app.domain.invoices.entities.invoice import Invoice
 from app.domain.invoices.entities.invoice_item import InvoiceItem
@@ -42,7 +42,7 @@ class PrintInvoice:
     def execute(self, dto: InvoiceIn) -> PrintInvoiceOut:
         """
         Print an invoice (UC-1): validate the supplied data, format it
-        (`FormatInvoice`), fill the template and render the document.
+        (`format_invoice`), fill the template and render the document.
         Nothing is stored.
 
         Args:
@@ -110,7 +110,7 @@ class PrintInvoice:
         except DomainValidationError as e:
             raise InvalidDocumentDataError(e.problem) from e
 
-        formatted_invoice = FormatInvoice().execute(invoice)
+        formatted_invoice = format_invoice(invoice)
 
         document = self.template_engine.fill(
             InvoiceDesign.CLASSIC.value, formatted_invoice

@@ -15,7 +15,7 @@ flowchart TD
 | Layer | Directory | Responsibility | What does not belong here |
 |-------|-----------|----------------|---------------------------|
 | Domain | `app/domain` | Entities, value objects, domain exceptions, repository interfaces | SQLAlchemy, FastAPI, HTTP |
-| Application | `app/application` | Use cases, DTOs, ports (protocols) | Concrete technologies |
+| Application | `app/application` | Use cases, DTOs, formatting, ports (protocols) | Concrete technologies |
 | Infrastructure | `app/infrastructure` | FastAPI endpoints, middleware, SQLAlchemy models and repositories, external services | Business rules |
 
 ## Package structure
@@ -35,7 +35,12 @@ app/
 ├── application/
 │   ├── use_cases/         # one class per use case, single execute()
 │   ├── dto/               # input/output contracts of use cases
-│   ├── constants/         # code lists: document formats and templates/
+│   ├── format/            # turning domain objects into <Entity>Out texts:
+│   │                      # <document>/ and shared/ - one file per entity,
+│   │                      # same structure as dto/ (shared/values.py:
+│   │                      # money, numbers, dates)
+│   ├── constants/         # code lists: document formats, characters
+│   │                      # (NBSP) and templates/
 │   │                      # (components/, variants/, labels/,
 │   │                      # design/ - one file per entity)
 │   ├── ports/             # TemplateEngine, DocumentRenderer, TimeProvider
