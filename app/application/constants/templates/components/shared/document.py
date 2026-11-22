@@ -1,19 +1,19 @@
 from dataclasses import dataclass
 from typing import Any, ClassVar
 
-from app.application.constants.templates.components.footer import (
+from app.application.constants.templates.components.shared.footer import (
     FooterComponent,
 )
-from app.application.constants.templates.components.header import (
+from app.application.constants.templates.components.shared.header import (
     HeaderComponent,
 )
-from app.application.constants.templates.variants.document import (
+from app.application.constants.templates.variants.shared.document import (
     DocumentVariant,
 )
-from app.application.constants.templates.variants.footer import (
+from app.application.constants.templates.variants.shared.footer import (
     FooterVariant,
 )
-from app.application.constants.templates.variants.header import (
+from app.application.constants.templates.variants.shared.header import (
     HeaderVariant,
 )
 
@@ -31,7 +31,7 @@ class DocumentComponent:
         content: Component printing the content (e.g. an invoice).
     """
 
-    name: ClassVar[str] = "document"
+    name: ClassVar[str] = "shared/document"
     labels: ClassVar[None] = None
 
     # Header and footer of every type of the document

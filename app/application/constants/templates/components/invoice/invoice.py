@@ -1,20 +1,24 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from app.application.constants.templates.components.customer import (
+from app.application.constants.templates.components.invoice.customer import (
     CustomerComponent,
 )
-from app.application.constants.templates.components.invoice_item import (
+from app.application.constants.templates.components.invoice.invoice_item import (
     InvoiceItemComponent,
 )
-from app.application.constants.templates.components.payments import (
+from app.application.constants.templates.components.invoice.payments import (
     PaymentsComponent,
 )
-from app.application.constants.templates.components.supplier import (
+from app.application.constants.templates.components.invoice.supplier import (
     SupplierComponent,
 )
-from app.application.constants.templates.labels.invoice import InvoiceLabel
-from app.application.constants.templates.variants.invoice import InvoiceVariant
+from app.application.constants.templates.labels.invoice.invoice import (
+    InvoiceLabel,
+)
+from app.application.constants.templates.variants.invoice.invoice import (
+    InvoiceVariant,
+)
 
 
 @dataclass(frozen=True)
@@ -32,7 +36,7 @@ class InvoiceComponent:
         payments: Component printing the payments.
     """
 
-    name: ClassVar[str] = "invoice"
+    name: ClassVar[str] = "invoice/invoice"
     labels: ClassVar[type[InvoiceLabel]] = InvoiceLabel
 
     variant: InvoiceVariant

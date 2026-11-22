@@ -1,10 +1,10 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from app.application.constants.templates.labels.invoice_item import (
+from app.application.constants.templates.labels.invoice.invoice_item import (
     InvoiceItemLabel,
 )
-from app.application.constants.templates.variants.invoice_item import (
+from app.application.constants.templates.variants.invoice.invoice_item import (
     InvoiceItemVariant,
 )
 
@@ -19,7 +19,7 @@ class InvoiceItemComponent:
         variant: Visual variant of the items.
     """
 
-    name: ClassVar[str] = "invoice_item"
+    name: ClassVar[str] = "invoice/invoice_item"
     labels: ClassVar[type[InvoiceItemLabel]] = InvoiceItemLabel
 
     variant: InvoiceItemVariant

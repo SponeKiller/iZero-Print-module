@@ -15,20 +15,25 @@ from app.infrastructure.api.dependencies.printing import (
     get_document_renderer,
     get_template_engine,
 )
+from app.infrastructure.api.responses.invoice.print_invoice import (
+    PRINT_INVOICE_RESPONSES,
+)
 from app.infrastructure.api.schemas.invoice.invoice import InvoiceSchemaIn
 
 router = APIRouter()
 
 @router.post(
-    "/print",
+    "/classic",
     status_code=status.HTTP_200_OK,
     response_class=Response,
+    responses=PRINT_INVOICE_RESPONSES,
 )
 def print_invoice(
     invoice: InvoiceSchemaIn,
     template_engine: TemplateEngine = Depends(get_template_engine),
     document_renderer: DocumentRenderer = Depends(get_document_renderer),
 ):
+    """Print an invoice as PDF. Nothing is stored."""
     print_invoice = PrintInvoice(template_engine, document_renderer)
 
     result = print_invoice.execute(

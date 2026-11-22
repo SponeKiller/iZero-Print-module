@@ -42,16 +42,19 @@ app/
 │   ├── constants/         # code lists: document formats, characters
 │   │                      # (NBSP) and templates/
 │   │                      # (components/, variants/, labels/,
-│   │                      # design/ - one file per entity)
+│   │                      # design/ - each split into <document>/
+│   │                      # and shared/, one file per entity)
 │   ├── ports/             # TemplateEngine, DocumentRenderer, TimeProvider
 │   └── exceptions/        # ApplicationError and its subclasses
 └── infrastructure/
     ├── api/               # main.py, router.py, endpoints/, middleware/,
-    │                      # schemas/, errors/, dependencies/
+    │                      # schemas/, errors/, responses/ (OpenAPI),
+    │                      # dependencies/
     ├── models/            # SQLAlchemy ORM models
     ├── repositories/      # repository implementations (Alchemy*)
     ├── services/          # template and renderer adapters, time
-    ├── templates/         # document templates (static HTML files)
+    ├── templates/         # document templates (static HTML files):
+    │                      # <document>/ and shared/, a folder per component
     ├── providers/         # clients of external services + HTTP audit
     ├── observability/     # redaction for the audit log
     ├── types/             # SQLAlchemy types for value objects, shape of

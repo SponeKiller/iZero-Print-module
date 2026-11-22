@@ -47,8 +47,8 @@ DocumentComponent (variant = type of the document: page, header, footer)
 
 Every component has:
 
-- a **name** - which folder of templates prints it (`supplier/`),
-- a **variant** - which of its looks is used (`supplier/plain.html.jinja`),
+- a **name** - which folder of templates prints it (`invoice/supplier/`),
+- a **variant** - which of its looks is used (`invoice/supplier/plain.html.jinja`),
 - **labels** - the fixed texts it prints (`IČO`, `Faktura`).
 
 A **design** (`InvoiceDesign.CLASSIC`) is one combination of variants of

@@ -35,20 +35,23 @@ Reusable parts are in `app/application/format/shared/`
 
 ## B. components, variants, labels, design
 
-In `app/application/constants/templates/`, one file per entity in each
-folder:
+In `app/application/constants/templates/`, every folder has a subfolder
+per document, the same as the domain: `<folder>/delivery_note/` with one
+file per entity (`variants/delivery_note/delivery_note.py`, ...).
+Reusable parts are in `<folder>/shared/` (address, document, header,
+footer).
 
 | Folder | Add |
 |--------|-----|
 | `variants/` | `DeliveryNoteVariant(StrEnum)` - available variants for certain componenty (`LINES = "lines"`)|
 | `labels/` | `DeliveryNoteLabel(StrEnum)` - lables for input text (`TITLE = "Dodací list"`) |
-| `components/` | `DeliveryNoteComponent` - frozen dataclass with `name: ClassVar[str] = "delivery_note"`, `labels`, `variant` and one attribute per child component |
-| `design/` | `DeliveryNoteDesign(Enum)` - H  
+| `components/` | `DeliveryNoteComponent` - here are definition of components `name: ClassVar[str] = "delivery_note/delivery_note"` (path of its templates folder), `labels`, `variant` |
+| `design/` | `DeliveryNoteDesign(Enum)` - Here are define how documenty will by structured from components (Parent has to 
+be alway DocumentComponent)
 
 ## C. the print use case
 
-`app/application/use_cases/delivery_notes/print_delivery_note.py` -
-copy `PrintInvoice`:
+`app/application/use_cases/delivery_notes/print_delivery_note.py` 
 
 1. Build the domain objects from the DTO inside
    `try: ... except DomainValidationError as e: raise InvalidDocumentDataError(e.problem) from e`.
@@ -57,15 +60,14 @@ copy `PrintInvoice`:
 4. `self.document_renderer.render(document, DocumentFormat.PDF)`.
 5. Return `PrintDeliveryNoteOut(filename=f"delivery-note-{note.number}.pdf", ...)`.
 
-No try/except around steps 2-4 - their failures go to the global handler.
-The ports and adapters stay as they are.
-
 ## 3. Infrastructure
 
 ### A. Templates
 
-In the templates directory (`app/infrastructure/templates`), one folder
-per component and one set of files per variant:
+In the templates directory (`app/infrastructure/templates`), the same
+subfolders as in the domain: `delivery_note/` and `shared/` (address,
+document, footer). Inside, one folder per component (its `name`) and one
+set of files per variant:
 
 ```
 templates/delivery_note/
@@ -74,13 +76,36 @@ templates/delivery_note/
 └── classic.dimensions.json  needs, slots, rows, gap_mm
 ```
 
-- The parent places its children: `{{ render(component.supplier, data.supplier) }}`
-  and includes their styles with `{{ style(component.supplier) }}`.
+- The parent places its children: `{{ render(component.supplier, data.supplier) }}` in HTML
+  and includes their styles with `{{ style(component.supplier) }}` in CSS.
 - Texts only from labels (`{{ labels.TITLE }}`), values only from data
-  (`{{ data.number }}`). No filters, no formatting, no literal texts.
-- Leave optional values out when they are `None`
-  (`{% if data.vat_id %}`).
-- Sizes come from `dimensions`, never written twice.
+  (`{{ data.number }}`).
+- Optional data goes to if blocks (`{% if data.vat_id %}`).
+
+
+`<variant>.dimensions.json` - how much space the component needs and how
+it splits it among its children (millimetres):
+
+```json
+{
+  "needs": { "max_width_mm": 178 },
+  "slots": {
+    "supplier": { "width_mm": 84, "height_mm": 110 },
+    "customer": { "width_mm": 84, "height_mm": 110 },
+    "items":    { "width_mm": 178 }
+  },
+  "rows": [["supplier", "customer"], ["items"]],
+  "gap_mm": 10
+}
+```
+
+- `needs` - the most the component can be wide (required) and high
+  (left out when it flows over pages).
+- `slots` - the place given to each child, by its attribute name;
+  `height_mm` only when the place is limited.
+- `rows` - slots from top to bottom, one row = side by side, `gap_mm`
+  between them.
+- A child must fit its slot and a row must fit its parent.
 
 ### B. API
 
@@ -88,12 +113,14 @@ templates/delivery_note/
 |------|-----|
 | `app/infrastructure/api/schemas/delivery_note/` | Pydantic schemas mirroring the DTO files (`DeliveryNoteSchemaIn`, ...) - shape, types, required |
 | `app/infrastructure/api/endpoints/delivery_note/__init__.py` | `router = build_aggregate_router(__file__, __package__, prefix="/delivery-notes", tags=["delivery_note"])` |
-| `app/infrastructure/api/endpoints/delivery_note/print_delivery_note.py` | `POST /print`: schema -> DTO, run the use case, return `Response` with the PDF and `Content-Disposition: inline; filename*=UTF-8''{quote(result.filename, safe='')}` |
+| `app/infrastructure/api/endpoints/delivery_note/print_delivery_note.py` | is allway POST method a url is documents/document_type `POST /delivery_notes/classic` : schema -> DTO, run the use case, return `Response` with the PDF and `Content-Disposition: inline; filename*=UTF-8''{quote(result.filename, safe='')}` |
+| `app/infrastructure/api/responses/delivery_note/print_delivery_note.py` | `PRINT_DELIVERY_NOTE_RESPONSES = {**DOCUMENT_RESPONSE, **error_response(InvalidDocumentDataError, list[ValidationProblemSchemaOut])}` - passed to the endpoint as `responses=`, shown in Swagger |
 | `app/infrastructure/api/router.py` | `router.include_router(delivery_note.router)` |
 
 `InvalidDocumentDataError` is already mapped to 422 `PRINT_INVALID_DATA`
 in `app/infrastructure/api/errors/`; a new application error needs its
-own `MessageId` (`30xxxxx`) and mapping.
+own `MessageId` (`30xxxxx`), mapping and `error_response(...)` in the
+responses of the endpoint.
 
 ## 4. Tests
 
@@ -131,28 +158,26 @@ One folder per layer, the tests of one document in its own subfolder
 
 | Folder | Test file | What it checks |
 |--------|-----------|----------------|
-| `tests/unit/domain/delivery_note` | `test_delivery_note.py` | Every rule of every entity rejects an invalid value (`field`, `code`) and accepts the boundary values; the first rejected value stops the entity. New value objects go to `tests/unit/domain/test_value_objects.py`. |
-| `tests/unit/application/delivery_note` | `test_format_delivery_note.py` | `format_delivery_note` on the whole document: every value is formatted to its printed text (money, numbers, dates); optional values stay `None`; nothing is validated. |
-| `tests/unit/application/delivery_note` | `test_print_delivery_note.py` | The order of steps with `FakeTemplateEngine` and `FakeDocumentRenderer` from `tests/support/`: valid data is formatted, filled with the design and rendered as PDF; invalid data raises `InvalidDocumentDataError` and nothing is filled; port failures are not caught; the file name. |
-| `tests/unit/infrastructure/delivery_note` | `test_jinja_template_engine.py` | The real templates with formatted data (`<Entity>Out` built in the test, not through `format_<entity>`): every value and label is printed, optional values are left out. |
-| `tests/unit/infrastructure` | `test_component_dimensions.py` (shared) | Add `DeliveryNoteDesign` - checks without rendering that every child fits its slot and the slots fit the page. |
+| `tests/unit/domain/delivery_note` | `test_delivery_note.py` | Test validation of data  |
+| `tests/unit/application/delivery_note` | `test_format_delivery_note.py` - test formating data |
+| `tests/unit/application/delivery_note` | `test_print_delivery_note.py` | Test orchestration of document|
+| `tests/unit/infrastructure/delivery_note` | `test_jinja_template_engine.py` | Test if output in HTML is correct |
 
-The Chromium renderer is shared by all documents and already tested in
-`test_chromium_document_renderer.py`.
+SHARED
+| `tests/unit/infrastructure` | `test_component_dimensions.py` and`test_chromium_document_renderer.py`| Test template
+dimension or if document renders properly
 
 ### C. Visual
 
-`tests/visual/delivery_note/` - one test file per printed PDF, for a few
-typical cases (`test_complete_delivery_note.py`,
-`test_delivery_note_without_optional_values.py`,
-`test_delivery_note_over_several_pages.py`). Each file holds its data,
-prints it with the real adapters and calls
+`tests/visual/delivery_note/` - one test file per printed PDF (`test_complete_delivery_note.py`). 
+Each file holds its data, prints it with the real adapters and calls
 `assert_pdf_looks_like(pdf, __file__)` from `tests/visual/compare_pdf.py`.
 
-The approved images are named after the test file: `images/<test file>.png`,
+The approved images are named after the test file: `/delivery_note/images/<test file>.png`,
 or `images/<test file>_page_<n>.png` for every page of a longer document.
-A new test fails until its approved images, rendered on Linux, are there.
 
 ## 5. Documentation
 
-- New document is documented only by 
+- New document is documented only by Swagger 
+
+- New featerue is written to technical documentation and here  to /docs  how to work with new feature 

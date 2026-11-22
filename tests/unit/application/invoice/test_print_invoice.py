@@ -3,7 +3,7 @@ from decimal import Decimal
 from typing import Any
 
 from app.application.constants.document_formats import DocumentFormat
-from app.application.constants.templates.design.invoice import (
+from app.application.constants.templates.design.invoice.invoice import (
     InvoiceDesign,
 )
 from app.application.dto.invoice.customer import CustomerIn

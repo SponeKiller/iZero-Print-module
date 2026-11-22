@@ -1,11 +1,13 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
-from app.application.constants.templates.components.address import (
+from app.application.constants.templates.components.shared.address import (
     AddressComponent,
 )
-from app.application.constants.templates.labels.customer import CustomerLabel
-from app.application.constants.templates.variants.customer import (
+from app.application.constants.templates.labels.invoice.customer import (
+    CustomerLabel,
+)
+from app.application.constants.templates.variants.invoice.customer import (
     CustomerVariant,
 )
 
@@ -20,7 +22,7 @@ class CustomerComponent:
         address: Component printing the address of the customer.
     """
 
-    name: ClassVar[str] = "customer"
+    name: ClassVar[str] = "invoice/customer"
     labels: ClassVar[type[CustomerLabel]] = CustomerLabel
 
     variant: CustomerVariant

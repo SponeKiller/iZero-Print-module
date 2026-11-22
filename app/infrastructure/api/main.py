@@ -8,6 +8,7 @@ from app.application.exceptions.printing import InvalidDocumentDataError
 from app.domain.shared.exceptions.validation import ProblemCode
 from app.infrastructure.api.errors import APPLICATION_ERRORS
 from app.infrastructure.api.middleware.http_audit import HttpAuditMiddleware
+from app.infrastructure.api.responses.base import INTERNAL_FAIL_RESPONSE
 from app.infrastructure.api.router import router
 from app.infrastructure.api.schemas.base import JSONResponse, ResponseContainer
 from app.infrastructure.api.schemas.message_id import MessageId
@@ -23,7 +24,7 @@ sentry_sdk.init(
     send_default_pii=settings.sentry_send_default_pii,
 )
 
-app = FastAPI(title=settings.app_name)
+app = FastAPI(title=settings.app_name, responses=INTERNAL_FAIL_RESPONSE)
 
 #Middleware
 

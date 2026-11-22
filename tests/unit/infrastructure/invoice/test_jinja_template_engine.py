@@ -1,16 +1,24 @@
 from typing import Any
 
-from app.application.constants.templates.design.invoice import (
+from app.application.constants.templates.design.invoice.invoice import (
     InvoiceDesign,
 )
-from app.application.constants.templates.labels.customer import CustomerLabel
-from app.application.constants.templates.labels.footer import FooterLabel
-from app.application.constants.templates.labels.invoice import InvoiceLabel
-from app.application.constants.templates.labels.invoice_item import (
+from app.application.constants.templates.labels.invoice.customer import (
+    CustomerLabel,
+)
+from app.application.constants.templates.labels.invoice.invoice import (
+    InvoiceLabel,
+)
+from app.application.constants.templates.labels.invoice.invoice_item import (
     InvoiceItemLabel,
 )
-from app.application.constants.templates.labels.payments import PaymentsLabel
-from app.application.constants.templates.labels.supplier import SupplierLabel
+from app.application.constants.templates.labels.invoice.payments import (
+    PaymentsLabel,
+)
+from app.application.constants.templates.labels.invoice.supplier import (
+    SupplierLabel,
+)
+from app.application.constants.templates.labels.shared.footer import FooterLabel
 from app.application.dto.invoice.customer import CustomerOut
 from app.application.dto.invoice.invoice import InvoiceOut
 from app.application.dto.invoice.invoice_item import InvoiceItemOut

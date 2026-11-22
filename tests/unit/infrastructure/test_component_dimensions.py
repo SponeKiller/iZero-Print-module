@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from app.application.constants.templates.design.invoice import (
+from app.application.constants.templates.design.invoice.invoice import (
     InvoiceDesign,
 )
 from app.infrastructure.config import settings
