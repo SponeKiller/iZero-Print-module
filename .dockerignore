@@ -22,3 +22,4 @@ requirements-dev.txt
 .env.*
 Dockerfile
 .dockerignore
+docker-compose.yml

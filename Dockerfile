@@ -27,12 +27,13 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # libpq5 for psycopg2, postgresql-client for pg_isready in the entrypoint,
 # DejaVu as the font the document templates are set in (the slim image
-# ships no fonts at all)
+# ships no fonts at all), libatomic1 for the Node driver bundled with Playwright
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
        libpq5 \
        postgresql-client \
        fonts-dejavu-core \
+       libatomic1 \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /opt/venv /opt/venv
