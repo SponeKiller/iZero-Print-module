@@ -17,5 +17,7 @@ def get_template_engine() -> TemplateEngine:
     return JinjaTemplateEngine(settings.templates_dir)
 
 
+# One instance holds the limit of the browsers running at once
+@lru_cache
 def get_document_renderer() -> DocumentRenderer:
-    return ChromiumDocumentRenderer()
+    return ChromiumDocumentRenderer(settings.chromium_max_concurrent_renders)

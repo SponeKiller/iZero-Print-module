@@ -73,7 +73,7 @@ INVOICE = InvoiceIn(
 def test_complete_invoice():
     pdf = PrintInvoice(
         JinjaTemplateEngine(settings.templates_dir),
-        ChromiumDocumentRenderer(),
+        ChromiumDocumentRenderer(settings.chromium_max_concurrent_renders),
     ).execute(INVOICE).content
 
     assert_pdf_looks_like(pdf, __file__)

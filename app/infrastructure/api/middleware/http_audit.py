@@ -2,6 +2,7 @@ import json
 import time
 
 from fastapi import Request
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
@@ -45,7 +46,9 @@ class HttpAuditMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next):
         body = await request.body()
-        request_id = _log_request(request, body)
+        # The audit writes with the blocking DB driver - in a worker thread,
+        # so it never stops the event loop serving the other calls
+        request_id = await run_in_threadpool(_log_request, request, body)
 
         started = time.monotonic()
         status_code = None
@@ -69,7 +72,8 @@ class HttpAuditMiddleware(BaseHTTPMiddleware):
             raise
         finally:
             duration_ms = (time.monotonic() - started) * 1000
-            _log_response(
+            await run_in_threadpool(
+                _log_response,
                 request_id,
                 status_code,
                 response,

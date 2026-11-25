@@ -156,10 +156,14 @@ def test_creates_invoice_from_valid_parts():
         (item, "unit_price", Decimal(1000000000000), ProblemCode.TOO_LONG),
         (item, "vat_rate", Decimal(100000), ProblemCode.TOO_LONG),
         (item, "vat_rate", Decimal("21.5555"), ProblemCode.TOO_LONG),
-        (item, "total", Decimal("-1234567890.123"), ProblemCode.TOO_LONG),
+        (item, "total", Decimal("-12345678901.12"), ProblemCode.TOO_LONG),
+        # Money: at most two decimal places
+        (item, "unit_price", Decimal("10.005"), ProblemCode.TOO_LONG),
+        (item, "total", Decimal("-0.125"), ProblemCode.TOO_LONG),
         # Payments
-        (payments, "amount_to_pay", Decimal("0.123456789012"),
+        (payments, "amount_to_pay", Decimal("12345678901.12"),
          ProblemCode.TOO_LONG),
+        (payments, "amount_to_pay", Decimal("0.001"), ProblemCode.TOO_LONG),
         (payments, "currency", "", ProblemCode.REQUIRED),
         (payments, "currency", "CZKK", ProblemCode.TOO_LONG),
         (payments, "variable_symbol", "12345678901", ProblemCode.TOO_LONG),
@@ -199,8 +203,10 @@ def test_entity_rejects_invalid_value(build, field, value, expected):
         (item, "unit_price", Decimal("9999999999.99")),
         (item, "vat_rate", Decimal("21.555")),
         (item, "vat_rate", Decimal(99999)),
-        (item, "total", Decimal("-123456789.123")),
-        (payments, "amount_to_pay", Decimal("0.001")),
+        (item, "total", Decimal("-9999999999.99")),
+        # Money: trailing zeros after the point do not count
+        (item, "unit_price", Decimal("150.500")),
+        (payments, "amount_to_pay", Decimal("0.01")),
         # Strings: only the length, not the content
         (payments, "currency", "Kč"),
         (payments, "variable_symbol", None),

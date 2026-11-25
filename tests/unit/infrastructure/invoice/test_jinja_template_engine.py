@@ -103,7 +103,7 @@ def payments_out(**overrides: Any) -> PaymentsOut:
             "amount_to_pay": f"1{NBSP}238{NBSP}197,50",
             "currency": "CZK",
             "variable_symbol": "20260042",
-            "due_date": f"16.{NBSP}11.{NBSP}2026",
+            "due_date": "16.11.2026",
         }
         | overrides
     )
@@ -113,7 +113,7 @@ def invoice_out(**overrides: Any) -> InvoiceOut:
     return InvoiceOut(
         **{
             "number": "2026-0042",
-            "issue_date": f"2.{NBSP}11.{NBSP}2026",
+            "issue_date": "2.11.2026",
             "supplier": supplier_out(),
             "customer": customer_out(),
             "items": [item_out(), item_out_without_unit_and_vat()],
@@ -142,8 +142,8 @@ def test_fills_every_supplied_value_and_label():
         "DIČ: CZ12345678",
         "Odběratel a.s.",
         "602 00 Brno",
-        f"2.{NBSP}11.{NBSP}2026",
-        f"16.{NBSP}11.{NBSP}2026",
+        "2.11.2026",
+        "16.11.2026",
         "CZ65 0800 0000 1920 0014 5399",
         "20260042",
         "Konzultace",

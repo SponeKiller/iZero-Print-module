@@ -81,7 +81,9 @@ class Payments:
             DomainValidationError: If currency is blank or a value is too
                 long.
         """
-        validate_decimal(amount_to_pay=amount_to_pay, max_digits=12)
+        validate_decimal(
+            amount_to_pay=amount_to_pay, max_digits=12, max_decimal_places=2
+        )
         validate_text(currency=currency, max_length=3)
         validate_text(
             variable_symbol=variable_symbol, max_length=10, required=False

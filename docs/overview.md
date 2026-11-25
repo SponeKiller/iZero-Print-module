@@ -23,7 +23,7 @@ flowchart LR
 | Step | Who | What it guarantees |
 |------|-----|--------------------|
 | Validate | API schema, then the domain entities and value objects | The data has the right shape and types (schema), and every value fits its place in the document (domain: lengths, required, no whitespace in the IBAN). The first invalid value stops printing (422). |
-| Format | `format_<document>` (`format_invoice`) in `app/application/format/` - one function per entity | Every value is turned into the exact text that is printed: Czech numbers `1 234 567,50`, dates `2. 11. 2026`, IBAN in groups of four. Nothing is formatted later. |
+| Format | `format_<document>` (`format_invoice`) in `app/application/format/` - one function per entity | Every value is turned into the exact text that is printed: Czech numbers `1 234 567,50`, dates `2.11.2026`, IBAN in groups of four. Nothing is formatted later. |
 | Fill | `TemplateEngine` port, Jinja adapter | The formatted texts are placed into the templates. Templates hold no logic and no texts of their own. |
 | Render | `DocumentRenderer` port, Chromium adapter | The HTML is printed to PDF by headless Chromium (CSS paged media: paper, margins, page numbers). |
 

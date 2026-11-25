@@ -114,7 +114,7 @@ def test_formats_every_value_of_the_invoice():
     formatted = format_invoice(invoice())
 
     assert formatted.number == "2026-0042"
-    assert formatted.issue_date == f"2.{NBSP}11.{NBSP}2026"
+    assert formatted.issue_date == "2.11.2026"
     assert formatted.supplier == SupplierOut(
         name="Dodavatel s.r.o.",
         company_id="12345678",
@@ -160,5 +160,5 @@ def test_formats_every_value_of_the_invoice():
         amount_to_pay=f"1{NBSP}238{NBSP}197,50",
         currency="CZK",
         variable_symbol="20260042",
-        due_date=f"16.{NBSP}11.{NBSP}2026",
+        due_date="16.11.2026",
     )

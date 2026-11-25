@@ -94,6 +94,8 @@ class InvoiceItem:
         validate_text(description=description, max_length=200)
         validate_decimal(quantity=quantity, max_digits=10)
         validate_text(unit=unit, max_length=10, required=False)
-        validate_decimal(unit_price=unit_price, max_digits=12)
+        validate_decimal(
+            unit_price=unit_price, max_digits=12, max_decimal_places=2
+        )
         validate_decimal(vat_rate=vat_rate, max_digits=5)
-        validate_decimal(total=total, max_digits=12)
+        validate_decimal(total=total, max_digits=12, max_decimal_places=2)

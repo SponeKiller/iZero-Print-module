@@ -14,7 +14,7 @@ from app.infrastructure.api.schemas.message_id import MessageId
 from tests.support.fake_document_renderer import FakeDocumentRenderer
 from tests.support.fake_template_engine import FakeTemplateEngine
 
-URL = "/api/invoices/print"
+URL = "/api/invoices/classic"
 
 
 def invoice_json() -> dict[str, Any]:

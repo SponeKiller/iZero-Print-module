@@ -11,8 +11,9 @@ def test_renders_the_document_into_a_pdf():
         "<body><h1>Faktura</h1></body></html>"
     )
 
-    content = ChromiumDocumentRenderer().render(document, DocumentFormat.PDF)
+    content = ChromiumDocumentRenderer(max_concurrent_renders=1).render(
+        document, DocumentFormat.PDF
+    )
 
     assert content.startswith(b"%PDF-")
     assert content.rstrip().endswith(b"%%EOF")
-

@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import field_validator
+from pydantic import PositiveInt, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -50,9 +50,10 @@ class Settings(BaseSettings):
         "authorization",
     ]
     http_audit_max_body_length: int = 10_000
-    # Directory holding the document templates; a relative path is
-    # taken from the working directory of the service
+    # Directory holding the document templates
     templates_dir: Path = Path("app/infrastructure/templates")
+    # Most Chromium browsers rendering documents at once
+    chromium_max_concurrent_renders: PositiveInt = 2
 
     model_config = SettingsConfigDict(
         env_file=".env",

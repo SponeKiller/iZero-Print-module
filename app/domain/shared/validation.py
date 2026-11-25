@@ -51,19 +51,28 @@ def validate_text(
         )
 
 
-def validate_decimal(*, max_digits: int, **field: Decimal | None) -> None:
+def validate_decimal(
+    *,
+    max_digits: int,
+    max_decimal_places: int | None = None,
+    **field: Decimal | None,
+) -> None:
     """
     Checks a decimal number. Only the space it takes is checked: the
-    number of its digits, before and after the decimal point together
-    (trailing zeros after the point and the sign do not count).
+    number of its digits, before and after the decimal point together,
+    and optionally the number of digits after the point (trailing zeros
+    after the point and the sign do not count).
 
     Args:
         max_digits: Maximum number of digits in total.
+        max_decimal_places: Maximum number of digits after the point,
+         None if not limited.
         field: The checked value under the name of its field; None (an
          optional value that was not supplied) is not checked.
 
     Raises:
-        DomainValidationError: If the value has too many digits.
+        DomainValidationError: If the value has too many digits or too
+         many digits after the point.
     """
     ((name, value),) = field.items()
 
@@ -80,6 +89,13 @@ def validate_decimal(*, max_digits: int, **field: Decimal | None) -> None:
             ProblemCode.TOO_LONG,
             name,
             f"Must have at most {max_digits} digits.",
+        )
+
+    if max_decimal_places is not None and decimal_digits > max_decimal_places:
+        _fail(
+            ProblemCode.TOO_LONG,
+            name,
+            f"Must have at most {max_decimal_places} decimal places.",
         )
 
 
