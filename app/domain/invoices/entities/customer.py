@@ -1,6 +1,6 @@
 from typing import Self
 
-from app.domain.shared.validation import validate_text
+from app.domain.shared.validation import build_part, validate_text
 from app.domain.shared.value_objects.address import Address
 from app.domain.shared.value_objects.company_id import CompanyId
 from app.domain.shared.value_objects.vat_id import VatId
@@ -33,9 +33,9 @@ class Customer:
     def create(
         cls,
         name: str,
-        company_id: CompanyId | None,
-        vat_id: VatId | None,
-        address: Address,
+        company_id: str | None,
+        vat_id: str | None,
+        address: dict[str, str],
     ) -> Self:
         """
         Creates a new customer.
@@ -44,21 +44,23 @@ class Customer:
             name: Name of the customer.
             company_id: Company ID, None for a private person.
             vat_id: VAT ID, None for a non-payer of VAT.
-            address: Address of the customer.
+            address: Values of the address (street, city, postal_code,
+             country).
 
         Returns:
             The newly created customer.
 
         Raises:
-            DomainValidationError: If name is blank or too long.
+            DomainValidationError: If name is blank or too long, or a value
+             of the company ID, VAT ID or address breaks its rule.
         """
         cls._validate(name)
 
         return cls(
             name=name,
-            company_id=company_id,
-            vat_id=vat_id,
-            address=address,
+            company_id=CompanyId(company_id) if company_id else None,
+            vat_id=VatId(vat_id) if vat_id else None,
+            address=build_part(Address, **address),
         )
 
     @staticmethod

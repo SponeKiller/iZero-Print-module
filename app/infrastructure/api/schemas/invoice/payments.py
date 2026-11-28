@@ -1,10 +1,10 @@
 from datetime import date
 from decimal import Decimal
 
-from app.infrastructure.api.schemas.base import DomainSchemaIn
+from app.infrastructure.api.schemas.base import LabeledSchemaIn
 
 
-class PaymentsSchemaIn(DomainSchemaIn):
+class PaymentsSchemaIn(LabeledSchemaIn):
     """Schema carrying banking details and the amount to pay."""
 
     iban: str

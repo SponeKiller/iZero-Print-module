@@ -1,8 +1,8 @@
-from app.infrastructure.api.schemas.base import DomainSchemaIn
+from app.infrastructure.api.schemas.base import LabeledSchemaIn
 from app.infrastructure.api.schemas.shared.address import AddressSchemaIn
 
 
-class SupplierSchemaIn(DomainSchemaIn):
+class SupplierSchemaIn(LabeledSchemaIn):
     """Schema carrying a supplier."""
 
     name: str

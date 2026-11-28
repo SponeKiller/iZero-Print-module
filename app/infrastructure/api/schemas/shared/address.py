@@ -1,7 +1,7 @@
-from app.infrastructure.api.schemas.base import DomainSchemaIn
+from app.infrastructure.api.schemas.base import LabeledSchemaIn
 
 
-class AddressSchemaIn(DomainSchemaIn):
+class AddressSchemaIn(LabeledSchemaIn):
     """Schema carrying an address."""
 
     street: str

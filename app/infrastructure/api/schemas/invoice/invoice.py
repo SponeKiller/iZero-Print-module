@@ -2,7 +2,7 @@ from datetime import date
 
 from pydantic import Field
 
-from app.infrastructure.api.schemas.base import DomainSchemaIn
+from app.infrastructure.api.schemas.base import LabeledSchemaIn
 from app.infrastructure.api.schemas.invoice.customer import CustomerSchemaIn
 from app.infrastructure.api.schemas.invoice.invoice_item import (
     InvoiceItemSchemaIn,
@@ -11,12 +11,10 @@ from app.infrastructure.api.schemas.invoice.payments import PaymentsSchemaIn
 from app.infrastructure.api.schemas.invoice.supplier import SupplierSchemaIn
 
 # The request schemas give the body its shape: which values are required
-# and their data types. The values are checked by the domain rules
-# (`DomainSchemaIn`), so a broken rule is reported with the full path of
-# its field.
+# and their data types. The values are checked by the domain.
 
 
-class InvoiceSchemaIn(DomainSchemaIn):
+class InvoiceSchemaIn(LabeledSchemaIn):
     """Schema carrying invoice data to print."""
 
     number: str

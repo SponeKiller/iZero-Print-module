@@ -1,4 +1,6 @@
+from dataclasses import replace
 from decimal import Decimal
+from typing import Any
 
 from app.domain.shared.exceptions.validation import (
     DomainValidationError,
@@ -117,6 +119,35 @@ def validate_no_whitespace(**field: str) -> None:
             name,
             "Must not contain whitespace.",
         )
+
+
+def build_part[T](
+    part: type[T], name: str | None = None, /, **values: Any
+) -> T:
+    """
+    Builds a part (an entity by its `create`, a value object by its
+    class) from the supplied values.
+
+    Args:
+        part: The class of the part.
+        name: Name the part is reported under, by default the lowercase
+         name of its class (e.g. `items[0]` for one of a list).
+        values: Values of the part.
+
+    Returns:
+        The built part.
+
+    Raises:
+        DomainValidationError: If a value breaks a rule; its field is
+         nested under the name of the part (e.g. `address.street`).
+    """
+    try:
+        return getattr(part, "create", part)(**values)
+    except DomainValidationError as e:
+        name = name or part.__name__.lower()
+        raise DomainValidationError(
+            replace(e.problem, field=f"{name}.{e.problem.field}")
+        ) from e
 
 
 def _fail(code: ProblemCode, field: str, message: str) -> None:

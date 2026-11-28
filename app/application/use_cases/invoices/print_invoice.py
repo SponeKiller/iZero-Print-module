@@ -16,10 +16,7 @@ from app.domain.invoices.entities.invoice_item import InvoiceItem
 from app.domain.invoices.entities.payments import Payments
 from app.domain.invoices.entities.supplier import Supplier
 from app.domain.shared.exceptions.validation import DomainValidationError
-from app.domain.shared.value_objects.address import Address
-from app.domain.shared.value_objects.company_id import CompanyId
-from app.domain.shared.value_objects.iban import Iban
-from app.domain.shared.value_objects.vat_id import VatId
+from app.domain.shared.validation import build_part
 
 
 class PrintInvoice:
@@ -57,47 +54,13 @@ class PrintInvoice:
         """
         
         try:
-            supplier = Supplier.create(
-                name=dto.supplier.name,
-                company_id=(
-                    CompanyId(dto.supplier.company_id)
-                    if dto.supplier.company_id
-                    else None
-                ),
-                vat_id=(
-                    VatId(dto.supplier.vat_id)
-                    if dto.supplier.vat_id
-                    else None
-                ),
-                address=Address(**asdict(dto.supplier.address)),
-            )
-
-            customer = Customer.create(
-                name=dto.customer.name,
-                company_id=(
-                    CompanyId(dto.customer.company_id)
-                    if dto.customer.company_id
-                    else None
-                ),
-                vat_id=(
-                    VatId(dto.customer.vat_id)
-                    if dto.customer.vat_id
-                    else None
-                ),
-                address=Address(**asdict(dto.customer.address)),
-            )
-
+            supplier = build_part(Supplier, **asdict(dto.supplier))
+            customer = build_part(Customer, **asdict(dto.customer))
             items = [
-                InvoiceItem.create(**asdict(item)) for item in dto.items
+                build_part(InvoiceItem, f"items[{index}]", **asdict(item))
+                for index, item in enumerate(dto.items)
             ]
-
-            payments = Payments.create(
-                iban=Iban(dto.payments.iban),
-                amount_to_pay=dto.payments.amount_to_pay,
-                currency=dto.payments.currency,
-                variable_symbol=dto.payments.variable_symbol,
-                due_date=dto.payments.due_date,
-            )
+            payments = build_part(Payments, **asdict(dto.payments))
 
             invoice = Invoice.create(
                 number=dto.number,

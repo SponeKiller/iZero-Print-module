@@ -75,13 +75,8 @@ async def request_validation_error_handler(
             else:
                 field += f".{part}" if field else part
 
-        # a broken domain rule (`DomainSchemaIn`) carries the rejected field
-        if error["type"] in ProblemCode:
-            code = ProblemCode(error["type"])
-            name = error["ctx"]["field"]
-            field = f"{field}.{name}" if field else name
         # too_short: the list of items is empty
-        elif error["type"] in ("missing", "too_short"):
+        if error["type"] in ("missing", "too_short"):
             code = ProblemCode.REQUIRED
         elif error["type"] == "json_invalid":
             code, field = ProblemCode.INVALID_FORMAT, ""

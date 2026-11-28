@@ -13,17 +13,13 @@ from app.domain.invoices.entities.invoice import Invoice
 from app.domain.invoices.entities.invoice_item import InvoiceItem
 from app.domain.invoices.entities.payments import Payments
 from app.domain.invoices.entities.supplier import Supplier
-from app.domain.shared.value_objects.address import Address
-from app.domain.shared.value_objects.company_id import CompanyId
-from app.domain.shared.value_objects.iban import Iban
-from app.domain.shared.value_objects.vat_id import VatId
 
 NBSP = " "
 
 
-def address(**overrides: Any) -> Address:
-    return Address(
-        **{
+def address(**overrides: Any) -> dict[str, str]:
+    return (
+        {
             "street": "Dlouhá 12",
             "city": "Praha",
             "postal_code": "110 00",
@@ -37,8 +33,8 @@ def supplier(**overrides: Any) -> Supplier:
     return Supplier.create(
         **{
             "name": "Dodavatel s.r.o.",
-            "company_id": CompanyId("12345678"),
-            "vat_id": VatId("CZ12345678"),
+            "company_id": "12345678",
+            "vat_id": "CZ12345678",
             "address": address(),
         }
         | overrides
@@ -76,7 +72,7 @@ def item(**overrides: Any) -> InvoiceItem:
 def payments(**overrides: Any) -> Payments:
     return Payments.create(
         **{
-            "iban": Iban("CZ6508000000192000145399"),
+            "iban": "CZ6508000000192000145399",
             "amount_to_pay": Decimal("1238197.50"),
             "currency": "CZK",
             "variable_symbol": "20260042",

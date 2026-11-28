@@ -35,7 +35,7 @@ class Payments:
     @classmethod
     def create(
         cls,
-        iban: Iban,
+        iban: str,
         amount_to_pay: Decimal,
         currency: str,
         variable_symbol: str | None,
@@ -55,13 +55,13 @@ class Payments:
             The newly created payments.
 
         Raises:
-            DomainValidationError: If currency is blank or a value is too
-                long.
+            DomainValidationError: If currency is blank, a value is too
+                long or the IBAN breaks its rule.
         """
         cls._validate(amount_to_pay, currency, variable_symbol)
 
         return cls(
-            iban=iban,
+            iban=Iban(iban),
             amount_to_pay=amount_to_pay,
             currency=currency,
             variable_symbol=variable_symbol,

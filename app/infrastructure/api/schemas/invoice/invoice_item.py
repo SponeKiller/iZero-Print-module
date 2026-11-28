@@ -1,9 +1,9 @@
 from decimal import Decimal
 
-from app.infrastructure.api.schemas.base import DomainSchemaIn
+from app.infrastructure.api.schemas.base import LabeledSchemaIn
 
 
-class InvoiceItemSchemaIn(DomainSchemaIn):
+class InvoiceItemSchemaIn(LabeledSchemaIn):
     """Schema carrying an invoice item."""
 
     description: str

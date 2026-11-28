@@ -4,21 +4,13 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from app.application.constants.templates.labels.invoice.customer import (
-    CustomerLabel,
-)
-from app.application.constants.templates.labels.invoice.invoice_item import (
-    InvoiceItemLabel,
-)
 from app.infrastructure.api.dependencies.printing import (
     get_document_renderer,
-    get_template_engine,
 )
 from app.infrastructure.api.main import app
 from app.infrastructure.api.middleware import http_audit
 from app.infrastructure.api.schemas.message_id import MessageId
 from tests.support.fake_document_renderer import FakeDocumentRenderer
-from tests.support.fake_template_engine import FakeTemplateEngine
 
 URL = "/api/invoices/classic"
 
@@ -129,7 +121,8 @@ def test_invalid_data_returns_the_problem_and_prints_nothing(
 
     response = client.post(URL, json=body)
 
-    # Each invalid part is reported with the full path of its field
+    # The first invalid value rejects the data, with the full path of its
+    # field
     assert response.status_code == 422
     assert response.json() == {
         "message_id": MessageId.PRINT_INVALID_DATA,
@@ -139,11 +132,6 @@ def test_invalid_data_returns_the_problem_and_prints_nothing(
                 "code": "too_long",
                 "field": "customer.address.city",
                 "message": "Must have at most 100 characters.",
-            },
-            {
-                "code": "too_long",
-                "field": "items[0].quantity",
-                "message": "Must have at most 10 digits.",
             },
         ],
     }

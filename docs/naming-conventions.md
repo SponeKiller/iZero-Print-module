@@ -21,7 +21,9 @@
   the functions of `app/domain/shared/validation.py`
   (`validate_text(name=name, max_length=100)` - the keyword is the reported
   field); the first rejected value raises `DomainValidationError`.
-- An entity never builds another entity or value object and does not check
-  them. `create` gets them already built; putting them together is the job
-  of the use case.
+- An entity never builds another entity and does not check it. `create`
+  gets it already built; putting entities together is the job of the use
+  case. Value objects are the exception: the entity builds them itself
+  from the supplied values (`build_part` for one of more values, so its
+  broken rule is reported under its name, e.g. `address.street`).
 - Lines are wrapped at 80 characters.

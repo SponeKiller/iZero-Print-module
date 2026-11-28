@@ -13,7 +13,6 @@ from app.domain.shared.exceptions.validation import (
     DomainValidationError,
     ProblemCode,
 )
-from app.domain.shared.value_objects.address import Address
 from app.domain.shared.value_objects.company_id import CompanyId
 from app.domain.shared.value_objects.iban import Iban
 from app.domain.shared.value_objects.vat_id import VatId
@@ -25,9 +24,9 @@ VALID_IBAN = "CZ6508000000192000145399"
 # default value passed to `create` of the object.
 
 
-def address(**overrides: Any) -> Address:
-    return Address(
-        **{
+def address(**overrides: Any) -> dict[str, str]:
+    return (
+        {
             "street": "Dlouhá 12",
             "city": "Praha",
             "postal_code": "110 00",
@@ -41,8 +40,8 @@ def supplier(**overrides: Any) -> Supplier:
     return Supplier.create(
         **{
             "name": "Dodavatel s.r.o.",
-            "company_id": CompanyId("12345678"),
-            "vat_id": VatId("CZ12345678"),
+            "company_id": "12345678",
+            "vat_id": "CZ12345678",
             "address": address(),
         }
         | overrides
@@ -91,7 +90,7 @@ def item_without_unit_and_vat() -> InvoiceItem:
 def payments(**overrides: Any) -> Payments:
     return Payments.create(
         **{
-            "iban": Iban(VALID_IBAN),
+            "iban": VALID_IBAN,
             "amount_to_pay": Decimal("1238197.50"),
             "currency": "CZK",
             "variable_symbol": "20260042",
@@ -186,7 +185,7 @@ def test_entity_rejects_invalid_value(build, field, value, expected):
         (supplier, "name", "x" * 100),
         (supplier, "vat_id", None),
         (supplier, "company_id", None),
-        (customer, "company_id", CompanyId("12345678")),
+        (customer, "company_id", "12345678"),
         (item, "description", "x" * 200),
         (item, "quantity", Decimal(3)),
         (item, "quantity", Decimal("2.500")),
@@ -216,3 +215,10 @@ def test_entity_rejects_invalid_value(build, field, value, expected):
 )
 def test_entity_accepts_boundary_values(build, field, value):
     build(**{field: value})
+
+
+def test_address_problem_is_nested_under_its_name():
+    with pytest.raises(DomainValidationError) as raised:
+        customer(address=address(street=" "))
+
+    assert raised.value.problem.field == "address.street"
