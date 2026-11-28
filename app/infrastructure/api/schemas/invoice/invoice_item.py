@@ -1,9 +1,9 @@
 from decimal import Decimal
 
-from pydantic import BaseModel
+from app.infrastructure.api.schemas.base import DomainSchemaIn
 
 
-class InvoiceItemSchemaIn(BaseModel):
+class InvoiceItemSchemaIn(DomainSchemaIn):
     """Schema carrying an invoice item."""
 
     description: str

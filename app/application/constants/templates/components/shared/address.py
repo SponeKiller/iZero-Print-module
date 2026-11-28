@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 from typing import ClassVar
 
+from app.application.constants.templates.labels.shared.address import (
+    AddressLabel,
+)
 from app.application.constants.templates.variants.shared.address import (
     AddressVariant,
 )
@@ -16,6 +19,6 @@ class AddressComponent:
     """
 
     name: ClassVar[str] = "shared/address"
-    labels: ClassVar[None] = None
+    labels: ClassVar[type[AddressLabel]] = AddressLabel
 
     variant: AddressVariant

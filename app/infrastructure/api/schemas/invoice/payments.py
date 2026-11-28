@@ -1,10 +1,10 @@
 from datetime import date
 from decimal import Decimal
 
-from pydantic import BaseModel
+from app.infrastructure.api.schemas.base import DomainSchemaIn
 
 
-class PaymentsSchemaIn(BaseModel):
+class PaymentsSchemaIn(DomainSchemaIn):
     """Schema carrying banking details and the amount to pay."""
 
     iban: str

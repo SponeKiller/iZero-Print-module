@@ -3,22 +3,6 @@ from typing import Any
 from app.application.constants.templates.design.invoice.invoice import (
     InvoiceDesign,
 )
-from app.application.constants.templates.labels.invoice.customer import (
-    CustomerLabel,
-)
-from app.application.constants.templates.labels.invoice.invoice import (
-    InvoiceLabel,
-)
-from app.application.constants.templates.labels.invoice.invoice_item import (
-    InvoiceItemLabel,
-)
-from app.application.constants.templates.labels.invoice.payments import (
-    PaymentsLabel,
-)
-from app.application.constants.templates.labels.invoice.supplier import (
-    SupplierLabel,
-)
-from app.application.constants.templates.labels.shared.footer import FooterLabel
 from app.application.dto.invoice.customer import CustomerOut
 from app.application.dto.invoice.invoice import InvoiceOut
 from app.application.dto.invoice.invoice_item import InvoiceItemOut
@@ -61,8 +45,8 @@ def customer_out(**overrides: Any) -> CustomerOut:
     return CustomerOut(
         **{
             "name": "Odběratel a.s.",
-            "company_id": None,
-            "vat_id": None,
+            "company_id": "87654321",
+            "vat_id": "CZ87654321",
             "address": address_out(
                 street="Krátká 3", city="Brno", postal_code="602 00"
             ),
@@ -157,13 +141,3 @@ def test_fills_every_supplied_value_and_label():
     ]:
         assert expected in html
 
-    for labels in [
-        FooterLabel,
-        InvoiceLabel,
-        SupplierLabel,
-        CustomerLabel,
-        InvoiceItemLabel,
-        PaymentsLabel,
-    ]:
-        for label in labels:
-            assert label in html

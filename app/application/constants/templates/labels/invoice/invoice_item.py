@@ -2,7 +2,7 @@ from enum import StrEnum
 
 
 class InvoiceItemLabel(StrEnum):
-    """Labels printed with the invoice items."""
+    """Labels of the invoice items."""
 
     DESCRIPTION = "Popis"
     QUANTITY = "Množství"

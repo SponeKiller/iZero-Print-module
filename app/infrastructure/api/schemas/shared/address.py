@@ -1,7 +1,7 @@
-from pydantic import BaseModel
+from app.infrastructure.api.schemas.base import DomainSchemaIn
 
 
-class AddressSchemaIn(BaseModel):
+class AddressSchemaIn(DomainSchemaIn):
     """Schema carrying an address."""
 
     street: str

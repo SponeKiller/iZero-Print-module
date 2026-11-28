@@ -1,9 +1,8 @@
-from pydantic import BaseModel
-
+from app.infrastructure.api.schemas.base import DomainSchemaIn
 from app.infrastructure.api.schemas.shared.address import AddressSchemaIn
 
 
-class CustomerSchemaIn(BaseModel):
+class CustomerSchemaIn(DomainSchemaIn):
     """Schema carrying a customer."""
 
     name: str

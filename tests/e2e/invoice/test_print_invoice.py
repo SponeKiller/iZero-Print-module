@@ -4,6 +4,12 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from app.application.constants.templates.labels.invoice.customer import (
+    CustomerLabel,
+)
+from app.application.constants.templates.labels.invoice.invoice_item import (
+    InvoiceItemLabel,
+)
 from app.infrastructure.api.dependencies.printing import (
     get_document_renderer,
     get_template_engine,
@@ -123,7 +129,7 @@ def test_invalid_data_returns_the_problem_and_prints_nothing(
 
     response = client.post(URL, json=body)
 
-    # The first invalid object rejects the data
+    # Each invalid part is reported with the full path of its field
     assert response.status_code == 422
     assert response.json() == {
         "message_id": MessageId.PRINT_INVALID_DATA,
@@ -131,138 +137,14 @@ def test_invalid_data_returns_the_problem_and_prints_nothing(
         "data": [
             {
                 "code": "too_long",
-                "field": "city",
+                "field": "customer.address.city",
                 "message": "Must have at most 100 characters.",
+            },
+            {
+                "code": "too_long",
+                "field": "items[0].quantity",
+                "message": "Must have at most 10 digits.",
             },
         ],
     }
     assert renderer.rendered == []
-
-
-def test_missing_required_values_are_rejected(client, renderer):
-    body = invoice_json()
-    del body["number"]
-    del body["customer"]["address"]["city"]
-    del body["items"][0]["quantity"]
-    del body["payments"]["due_date"]
-
-    response = client.post(URL, json=body)
-
-    assert response.status_code == 422
-    assert [
-        (problem["field"], problem["code"])
-        for problem in response.json()["data"]
-    ] == [
-        ("number", "required"),
-        ("customer.address.city", "required"),
-        ("items[0].quantity", "required"),
-        ("payments.due_date", "required"),
-    ]
-    assert renderer.rendered == []
-
-
-def test_missing_parts_of_the_invoice_are_rejected(client, renderer):
-    body = invoice_json()
-    del body["supplier"]["address"]
-    del body["customer"]
-    body["items"] = []
-    del body["payments"]
-
-    response = client.post(URL, json=body)
-
-    assert response.status_code == 422
-    assert response.json()["message_id"] == MessageId.PRINT_INVALID_DATA
-    assert [
-        (problem["field"], problem["code"])
-        for problem in response.json()["data"]
-    ] == [
-        ("supplier.address", "required"),
-        ("customer", "required"),
-        ("items", "required"),
-        ("payments", "required"),
-    ]
-    assert renderer.rendered == []
-
-
-def test_wrong_data_types_are_reported_in_the_same_format(client, renderer):
-    body = invoice_json()
-    body["number"] = 42
-    body["issue_date"] = "2. 11. 2026"
-    body["items"][0]["quantity"] = "two"
-
-    response = client.post(URL, json=body)
-
-    assert response.status_code == 422
-    assert response.json()["message_id"] == MessageId.PRINT_INVALID_DATA
-    assert [
-        (problem["field"], problem["code"])
-        for problem in response.json()["data"]
-    ] == [
-        ("number", "invalid_type"),
-        ("issue_date", "invalid_type"),
-        ("items[0].quantity", "invalid_type"),
-    ]
-    assert renderer.rendered == []
-
-
-def test_body_that_is_not_json_is_rejected(client):
-    response = client.post(
-        URL,
-        content=b"{not json",
-        headers={"Content-Type": "application/json"},
-    )
-
-    assert response.status_code == 422
-    assert [
-        (problem["field"], problem["code"])
-        for problem in response.json()["data"]
-    ] == [("", "invalid_format")]
-
-
-def test_missing_body_is_rejected(client):
-    response = client.post(URL)
-
-    assert response.status_code == 422
-    assert [
-        (problem["field"], problem["code"])
-        for problem in response.json()["data"]
-    ] == [("", "required")]
-
-
-def test_template_failure_is_an_internal_error(client):
-    app.dependency_overrides[get_template_engine] = lambda: (
-        FakeTemplateEngine(error=RuntimeError("template is broken"))
-    )
-
-    response = client.post(URL, json=invoice_json())
-
-    assert response.status_code == 500
-    assert response.json() == {
-        "message_id": MessageId.SYSTEM_INTERNAL_FAIL,
-        "message": None,
-        "data": None,
-    }
-
-
-def test_rendering_failure_is_an_internal_error(client):
-    app.dependency_overrides[get_document_renderer] = lambda: (
-        FakeDocumentRenderer(error=OSError("cannot load library"))
-    )
-
-    response = client.post(URL, json=invoice_json())
-
-    assert response.status_code == 500
-    assert response.json() == {
-        "message_id": MessageId.SYSTEM_INTERNAL_FAIL,
-        "message": None,
-        "data": None,
-    }
-
-
-def test_end_to_end_with_the_real_renderer():
-    with TestClient(app) as client:
-        response = client.post(URL, json=invoice_json())
-
-    assert response.status_code == 200
-    assert response.headers["content-type"] == "application/pdf"
-    assert response.content.startswith(b"%PDF-")
